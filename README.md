@@ -2,7 +2,7 @@
 
 [Claude Code](https://claude.com/claude-code) 用の調査・執筆ワークフロースキル2種。いずれも5工程の線形フローで成果物を積み上げ、各工程の成果物を会話履歴を持たない独立サブエージェントが批判的にレビューし、疑義があれば上流工程へ巻き戻す。**機械的な検証ゲート**(引用・引用特許の実在確認、主張と根拠の整合判定、結論の強さ≦証拠の強さ)を工程に組み込み、生成AIの引用捏造・過剰主張を構造的に排除する。明示起動のみ(自動起動しない)。内容は日本語。
 
-姉妹リポジトリ: [claude-problem-solving-skills](https://github.com/MJKudo/claude-problem-solving-skills)(問題解決系6工程スキル2種)/ [verify-refs](https://github.com/MJKudo/verify-refs)(参照-引用整合性の検証コマンド)
+姉妹リポジトリ: [claude-problem-solving-skills](https://github.com/MJKudo/claude-problem-solving-skills)(問題解決系6工程スキル3種)/ [verify-refs](https://github.com/MJKudo/verify-refs)(参照-引用整合性の検証コマンド)
 
 ## 収録スキル
 
@@ -51,7 +51,7 @@ Claude Code で `/manuscript-writing-workflow` または `/patent-search-workflo
 
 ## 構成
 
-```
+```text
 manuscript-writing-workflow/
   SKILL.md                        # 5工程フロー・出所タグ・4検証ゲート・行動規範
   references/
