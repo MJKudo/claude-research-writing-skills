@@ -1,6 +1,7 @@
 ---
 name: manuscript-writing-workflow
 description: 対象分野の文献調査、ユーザーの新規データ・手法・主張・論拠の取り込み、全体設計、各主張の反復的な妥当性検証を経て、引用文献リスト付きの原稿(Markdown)を5工程(分野リサーチと素材取り込み→全体設計→主張の反復検証→執筆→推敲と検証引き渡し)で作成するワークフロー。/verify-refs の執筆側カウンターパートで、執筆中はインラインで主張-引用整合を検証し完成原稿を /verify-refs に引き渡す。ユーザーが /manuscript-writing-workflow と明示的に呼び出したときのみ使用する。他の文脈で自動起動しない。
+disable-model-invocation: true
 ---
 
 # 原稿執筆ワークフロー
