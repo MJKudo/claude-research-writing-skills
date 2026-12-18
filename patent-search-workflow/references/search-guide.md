@@ -2,6 +2,8 @@
 
 工程2(検索戦略の構築)・工程3(本検索とスクリーニング)の作業手順書。出典は末尾の「出典URL集」を参照。
 
+目次: 1. 検索ブロック方式の手順 / 2. 日英キーワード展開 / 3. 分類の逆引き手順 / 4. 再現率と適合率の調整 / 5. データベース一覧と使い分け / 6. 実在確認の手段とフォールバック順 / 7. J-PlatPat 切り分けタスクの提示要領 / 8. 出典URL集
+
 ## 1. 検索ブロック方式の手順
 
 1. 工程1の構成要件分説から検索の「観点」を2〜4個選ぶ(全要件を使うと絞りすぎる。技術分野+中核的特徴の組合せが基本)
@@ -49,18 +51,18 @@
 
 | API | 提供 | 入口 | 無料条件 |
 | --- | --- | --- | --- |
-| EPO OPS | EPO | <https://ops.epo.org> / <https://developers.epo.org/> | 無料登録+OAuth2、月4GBまで無料。published-data に番号を投げて書誌 XML 取得=実在確認の定番 |
-| PatentsView PatentSearch API | USPTO | <https://search.patentsview.org/docs/> | 無料 API キー。米国特許/公開公報を番号 ID で GET |
-| USPTO Open Data Portal | USPTO | <https://data.uspto.gov/> | 無料。PatentsView 移行先 |
+| EPO OPS | EPO | <https://ops.epo.org> / <https://developers.epo.org/> | 無料登録+OAuth2。無料枠は週4GBまで(超過は有償契約)。published-data に番号を投げて書誌 XML 取得=実在確認の定番 |
+| PatentsView PatentSearch API | USPTO | (旧 search.patentsview.org) | 停止中。2026年3月20日からの USPTO ODP への移行に伴い中断され、再開時期は示されていない。従来の API キーは ODP では使えない |
+| USPTO Open Data Portal(ODP) | USPTO | <https://data.uspto.gov/> | PatentsView の移行先。一括データ(Bulk Datasets)は提供済み。利用には USPTO.gov アカウントでのサインイン(多要素認証)と ODP の API キーが要る |
 | Google Patents Public Data | Google/IFI | BigQuery 公開データセット <https://cloud.google.com/blog/topics/public-datasets/google-patents-public-datasets-connecting-public-paid-and-private-patent-data> | BigQuery 無料枠内 |
 | Lens API | Cambia | <https://www.lens.org/> | 学術・非商用は申請ベース |
-| 特許庁 特許情報取得API | JPO | <https://www.jpo.go.jp/system/laws/sesaku/data/api-provision.html> | 無料(試行)だが令和6年8月9日で新規申込受付終了。J-PlatPat 自体に公開 API なし |
+| 特許庁 特許情報取得API | JPO | <https://www.jpo.go.jp/system/laws/sesaku/data/api-provision.html> | 試行提供。利用者登録(申込書をメールで送付)が要り、アクセス数に上限がある。対象は国内の特許・意匠・商標の出願情報(実用新案を除く)。五庁の出願情報を取る OPD-API は令和6年8月9日で新規申込の受付を終了。J-PlatPat 自体に公開 API なし |
 
 **特許番号の機械的実在確認の実務手段(無料)**:
 
 1. EPO OPS `published-data/publication/.../biblio` — 世界各国番号に対応、書誌 XML が返れば実在
-2. Google Patents URL パターン(HTTP 200/404 で確認、スクレイピング規約に留意)
-3. PatentsView(米国のみ)/ PATENTSCOPE・Espacenet の番号検索
+2. Google Patents URL パターン(HTTP 200/404 で確認。robots.txt は `/patent/` を許可し、他の大半のパスを不許可としている。取得は確認に必要な件数にとどめる)
+3. PATENTSCOPE・Espacenet の番号検索(米国公報は USPTO Patent Public Search でも確認できる)
 4. WIPO「Manual on Open Source Patent Analytics」第7章 <https://wipo-analytics.github.io/manual/databases.html>
 
 **運用ルール(フォールバック順)**:
@@ -79,13 +81,20 @@
 【J-PlatPat 検索依頼】
 1. https://www.j-platpat.inpit.go.jp/ を開く
 2. 「特許・実用新案検索」を選択
-3. 検索式: (論理式をそのまま貼れる形で全文提示。例: [インクジェット/CL] * [B41J2/14@FI])
+3. 検索式: (「論理式入力」タブにそのまま貼れる形で全文提示。例: インクジェット/CL*B41J2/14/FI)
 4. 検索オプション: (期間・文献種別の指定があれば明記)
 5. ヒット件数を教えてください(過大/過小なら式を調整します)
 6. 結果を CSV 出力し、docs/patent-search/<案件slug>/sources/ に保存してください
-   (CSV 出力は検索結果一覧の「CSV出力」ボタン。上限を超える場合は分割出力)
+   (CSV 出力は検索結果一覧の「CSV出力」ボタン。事前に CSV 出力の利用申請が要る。要約を含める場合は500件まで)
 7. (工程2の網羅性ゲート検証時のみ)検索式にベンチマーク文献の公報番号を AND した式でヒット件数が1件になることを確認してください
 ```
+
+論理式の書式(J-PlatPat ヘルプ「論理式の入力形式及び入力例について」による):
+
+- 検索キーワードと構造タグをスラッシュで区切る(請求の範囲は `CL`、全文は `TX`、要約は `AB`、FI は `FI`、Fターム は `FT`)
+- 演算子は半角で、`*` が AND、`+` が OR、`-` が NOT。`[ ]` は優先順位の変更に使う
+- FI の展開記号の前にはカンマ、分冊識別記号の前には `@` を置く(例: `C22F1/00,601/FI`、`B22F1/00@A/FI`)
+- ヒットが3,000件を超えると検索結果一覧が表示されない。その場合は観点を足して式を絞る
 
 持ち帰り結果は(ユーザー提供)として扱い、スクリーニングで公報原文と突合してから(公報記載)に昇格させる。
 
@@ -137,6 +146,9 @@
 - python-epo-ops-client <https://pypi.org/project/python-epo-ops-client/> / <https://github.com/ip-tools/python-epo-ops-client/>
 - PatentsView → USPTO ODP 移行ガイド <https://data.uspto.gov/support/transition-guide/patentsview>
 - PQAI「Top Patent Search APIs」 <https://projectpq.ai/best-patent-search-apis-2025/>
+- EPO「Open Patent Services (OPS)」 <https://www.epo.org/en/searching-for-patents/data/web-services/ops>
+- USPTO「PatentsView migrating to USPTO Open Data Portal」 <https://www.uspto.gov/subscription-center/2026/patentsview-migrating-uspto-open-data-portal-march-20>
+- J-PlatPat ヘルプ「論理式の入力形式及び入力例について」 <https://www.j-platpat.inpit.go.jp/help/ja/p01/arithmetic.html> /「検索結果一覧(特許・実用新案検索(国内文献))」 <https://www.j-platpat.inpit.go.jp/help/ja/p01/p0107.html>
 
 ### 5章(評価・判定の技法)の出典
 
@@ -171,4 +183,4 @@
 4. WIPO Patent Landscape Report Guidelines <https://www.wipo.int/edocs/pubdocs/en/wipo_pub_946.pdf>
 5. WIPO Manual on Open Source Patent Analytics <https://wipo-analytics.github.io/manual/databases.html>
 
-留意点: 特許庁「特許情報取得API」は2024年8月9日で新規申込受付を終了。新規に機械アクセスするなら EPO OPS(無料枠 月4GB)+ PatentsView/USPTO ODP + Google Patents Public Data(BigQuery)の組み合わせが実用的な無料構成。
+留意点: 5章・6章のデータベースと API の提供条件は 2026年12月に各公式ページで確認した内容である。提供条件は変わるので、案件で使う前に公式ページで確かめる。特許庁「特許情報取得API」のうち新規申込の受付を終えたのは、五庁の出願情報を取る OPD-API である(2024年8月9日)。国内の出願情報を取る API は利用者登録のうえで使える。PatentsView の API は停止中のため、新規に機械アクセスするなら EPO OPS(無料枠 週4GB)+ USPTO ODP + Google Patents Public Data(BigQuery)の組み合わせになる。

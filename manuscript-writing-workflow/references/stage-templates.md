@@ -1,8 +1,17 @@
+
 # 工程別成果物テンプレート
 
-各工程の成果物ファイルは、該当テンプレートをコピーして作成する。`合意ステータス` は draft → reviewed(独立レビュー完了)→ agreed(クライアント合意)と遷移させ、agreed になるまで次工程に進んではならない(巻き戻し時は agreed から draft に戻すことがある。詳細は SKILL.md の巻き戻しルール参照)。
+各工程の成果物ファイルは、該当テンプレートをコピーして作成する。`合意ステータス` は draft → reviewed(独立レビュー完了)→ agreed(クライアント合意)と遷移させ、agreed になってから次工程に進む(巻き戻し時は agreed から draft に戻すことがある。詳細は SKILL.md の巻き戻しルール参照)。
 
 出所タグ(〔自データ〕/〔文献〕/〔推論〕)と4値整合(Supported/Partially Supported/Unsupported/Uncertain)は SKILL.md の定義に従い、全テンプレートで一貫して用いる。
+
+目次:
+
+- 工程1 テンプレート(01-research-and-materials.md)
+- 工程2 テンプレート(02-design.md)
+- 工程3 テンプレート(03-claim-validation.md)
+- 工程4 テンプレート(04-draft.md)
+- 工程5 テンプレート(05-final.md)
 
 ## 工程1 テンプレート(01-research-and-materials.md)
 
